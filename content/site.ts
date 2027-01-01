@@ -18,7 +18,7 @@ export const site = {
    * Example: https://github.com/your-name/ai-builder-kit
    * Leave empty until the repo is on GitHub. Folder links stay relative until then.
    */
-  repoUrl: "" as string,
+  repoUrl: "https://github.com/abhishekk-rathore/ai-builder-kit" as string,
   plannedRepoName: "ai-builder-kit",
   starterPath: "starter/appointment-agent",
   /**
