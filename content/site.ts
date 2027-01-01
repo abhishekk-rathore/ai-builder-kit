@@ -25,7 +25,7 @@ export const site = {
    * Full URL of the launch post on X. Leave empty until the post is live.
    * Example: https://x.com/ABHISHEKRA13452/status/1234567890123456789
    */
-  launchPostUrl: "" as string,
+  launchPostUrl: "https://x.com/ABHISHEKRA13452/status/2138951898967490756" as string,
 } as const;
 
 export const nav = [
