@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { nav, site } from "@content/site";
+import { nav, site, siteInitials } from "@content/site";
 
 import { FollowButton } from "@/components/follow-button";
 import { IconClose, IconMenu } from "@/components/icons";
@@ -18,14 +18,14 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-accent-fg">
-            BT
+            {siteInitials()}
           </span>
           <span className="truncate text-sm font-semibold tracking-tight">
             {site.name}
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => {
             const active =
               item.href === "/"
@@ -62,7 +62,7 @@ export function Header() {
           <ThemeToggle />
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
@@ -73,7 +73,7 @@ export function Header() {
       </div>
 
       {open ? (
-        <div className="border-t border-border px-4 py-4 md:hidden">
+        <div className="border-t border-border px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-1">
             {nav.map((item) => (
               <Link

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>Nimbus Dental (demo) · AI receptionist</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{
+ background:radial-gradient(1000px 700px at 10% 0%,#17243d 0%,#0a101c 60%,#080c14 100%);
+ color:#f3f6fa;font-family:"Barlow","Inter",sans-serif;font-size:30px;
+ display:flex;flex-direction:column;gap:12px;padding:16px 20px 10px;
+}
+.panel{background:#111a2b;border:2px solid #293950;border-radius:22px;min-width:0}
+.call{height:500px;flex:none;display:flex;flex-direction:column;overflow:hidden}
+.call-head{height:66px;flex:none;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:2px solid #293950}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#2dd4bf,#3b82f6);display:grid;place-items:center;color:#06131c;font-weight:800;font-size:32px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.3px;white-space:nowrap}
+h1 span{color:#c2ccda;font-weight:500;font-size:29px}
+.status{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:28px;color:#d6dfeb;white-space:nowrap}
+.dot{width:16px;height:16px;background:#34d399;border-radius:50%;box-shadow:0 0 12px #34d399}
+.dot.ended{background:#a3adbb;box-shadow:none}
+.chat{flex:1;min-height:0;padding:12px 18px;display:flex;flex-direction:column;justify-content:flex-start;gap:8px;position:relative;overflow:hidden}
+.row{display:flex;flex:none;width:100%}
+.row.caller{justify-content:flex-end}
+.row.agent{justify-content:flex-start}
+.bubble{display:flex;align-items:baseline;gap:12px;max-width:100%;padding:8px 16px;border-radius:16px;font-size:33px;line-height:41px;font-weight:500}
+.who{font-size:28px;font-weight:800;flex:none}
+.caller .bubble{background:#fbbf24;color:#211402;border-bottom-right-radius:5px}
+.caller .who{color:#5b3000}
+.agent .bubble{background:#176b62;color:#f2fffc;border-bottom-left-radius:5px}
+.agent .who{color:#b5fff0}
+.msg{overflow-wrap:anywhere}
+.caret{display:inline-block;width:0;height:29px;border-left:3px solid currentColor;vertical-align:-3px;margin-left:0}
+.intro{position:absolute;left:26px;right:26px;top:50%;transform:translateY(-50%);text-align:center}
+.intro h2{font-size:62px;line-height:1.06;font-weight:750;letter-spacing:-1px}
+.intro p{font-size:34px;color:#b9c7d9;margin-top:20px}
+.intro.small{display:none}
+.guide{flex:1;min-height:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border:2px solid #293950;background:#0e1625;border-radius:18px;padding:12px 24px;text-align:center;color:#c6d2e2;font-size:32px;line-height:1.2;overflow:hidden}
+.guide b{display:block;color:#fff;font-size:42px;margin-bottom:6px}
+.typing{display:inline-flex;gap:8px;align-items:center}
+.typing i{width:12px;height:12px;border-radius:50%;background:#d6fff7;animation:pulse .8s infinite alternate}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+
+.brain{flex:1;min-height:0;padding:14px 22px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.brain-head{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px}
+.brain-head h2{font-size:38px;line-height:1.1;font-weight:750}
+.intent{font-size:30px;color:#fff;font-weight:600;white-space:nowrap}
+.intent span,.turn{color:#bdcbdc;font-weight:500}
+.chips{display:grid;grid-template-columns:1fr 1.13fr .87fr;gap:10px}
+.chip{min-height:54px;padding:6px 10px;border-radius:12px;background:#1c293e;border:2px solid #34445c;display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;line-height:1.1;text-align:center;color:#e4ebf4}
+.chip b{font-size:28px;font-weight:500;color:#c6d2e1}
+.chip span{font-weight:700}
+.chip.filled{border-color:#2c756d;background:#133630;color:#d8fff3}
+.chip.missing{border-color:#d89b27;background:#433015;color:#ffd77d}
+.chip.missing b{color:#ffe4a8}
+.confidence{padding-top:2px}
+.conf-top{display:flex;justify-content:space-between;align-items:center;height:62px}
+.conf-top .lbl{font-size:32px;font-weight:650;color:#fff}
+.conf-val{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.conf-val.good{color:#4ade80}.conf-val.low{color:#fbbf24}
+.bar{height:36px;background:#2a374c;border-radius:10px;position:relative;margin-top:4px}
+.fill{height:100%;width:0;border-radius:9px;background:#718096;transition:width .65s cubic-bezier(.2,.75,.25,1),background .3s}
+.fill.good{background:linear-gradient(90deg,#10b981,#4ade80)}
+.fill.low{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.thr{position:absolute;left:70%;top:-7px;bottom:-8px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #111a2b}
+.threshold-row{position:relative;height:36px;margin-top:6px;font-size:28px;line-height:36px}
+.threshold-label{position:absolute;left:70%;top:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;color:#fff}
+.threshold-left{color:#c6d2e1;white-space:nowrap}
+.decision-row{display:flex;align-items:center;gap:14px}
+.lbl{font-size:28px;color:#c6d2e1;font-weight:600}
+.decision{flex:1;display:flex;align-items:center;min-height:52px;padding:5px 16px;border-radius:12px;font-size:32px;line-height:1.1;font-weight:700;background:#1e2b40;color:#dbe4ef}
+.decision.book{background:#164b35;color:#bbf7d0}
+.decision.ask{background:#573b12;color:#ffe08a}
+.tools{border-top:2px solid #293950;padding-top:8px}
+.tools-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.tool-log{height:111px;display:flex;flex-direction:column;justify-content:flex-start;gap:0;overflow:hidden}
+.tool{height:37px;flex:none;display:flex;align-items:center;font-size:29px;line-height:37px;color:#e8eef6;white-space:nowrap}
+.tool b{font-weight:700;color:#a5d8ff}
+.tool .res{color:#86efac;font-weight:650}
+.tool.none{color:#ffd77d;font-weight:650}
+.tool.muted{color:#c6d2e1}
+.cal{flex:none;min-height:166px;padding:10px 22px 12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px;line-height:1.1}
+.cal-head h3{font-size:31px;font-weight:750}
+.cal-head span{font-size:28px;color:#c6d2e1}
+.bookings{display:flex;flex-direction:column;gap:6px;min-height:94px}
+.booking{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 14px;border-radius:11px;background:#143d30;border:2px solid #2b7956;color:#ecfdf5;font-size:30px;line-height:36px;font-weight:650;flex-wrap:wrap}
+.booking .check{color:#4ade80;font-weight:800}
+.booking.existing{background:#1c293e;border-color:#34445c;color:#dce5f0;font-weight:500}
+footer{height:34px;flex:none;text-align:center;font-size:28px;line-height:34px;color:#c6d2e1;white-space:nowrap}
+.fadein{animation:fadein .35s ease-out both}
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.booking.fadein{animation:booking .65s ease-out both}
+@keyframes booking{0%{opacity:0;transform:translateY(10px);background:#26795b}100%{opacity:1;transform:none;background:#143d30}}
+.brain.lowstate{border-color:#b78329}
+</style>
+</head>
+<body>
+<section class="panel call">
+ <div class="call-head">
+   <div class="logo">N</div>
+   <h1>Nimbus Dental <span>(demo)</span></h1>
+   <div class="status"><span class="dot" id="dot"></span><span id="statusText">Call connected</span></div>
+ </div>
+ <div class="chat" id="chat">
+   <div class="intro" id="intro"><h2>If the agent isn't sure,<br>it asks. It doesn't guess.</h2><p>AI receptionist demo · call transcript</p></div>
+ </div>
+</section>
+
+<section class="panel brain" id="brain">
+ <div class="brain-head">
+   <h2>Agent brain</h2>
+   <div class="intent"><span>Intent:</span> <b id="intent">Waiting for caller</b></div>
+ </div>
+ <div class="chips" id="chips"></div>
+ <div class="confidence">
+   <div class="conf-top"><div class="lbl">Confidence</div><div class="conf-val" id="confVal">—</div></div>
+   <div class="bar"><div class="fill" id="fill"></div><div class="thr" id="thr"></div></div>
+   <div class="threshold-row"><span class="threshold-left" id="confNote">Book only above the threshold</span><span class="threshold-label" id="thrLabel">0.70 threshold</span></div>
+ </div>
+ <div class="decision-row"><div class="lbl">Decision</div><div class="decision idle" id="decision">Waiting for the caller</div></div>
+ <div class="tools">
+   <div class="tools-head"><div class="lbl">Latest tool calls</div><div class="turn" id="turnLabel" style="font-size:28px"></div></div>
+   <div class="tool-log" id="toolLog"></div>
+ </div>
+</section>
+
+<section class="panel cal">
+ <div class="cal-head"><h3 id="calTitle">Calendar</h3><span id="calSub"></span></div>
+ <div class="bookings" id="bookings"></div>
+</section>
+<footer>Demo · rule-based slot extraction · fake calendar</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const CAPTURE = params.has("capture");
+let clock = 0, waiters = [], busy = 0;
+const animations = new Map();
+
+function sleep(ms) {
+ if (!CAPTURE) return new Promise(resolve => setTimeout(resolve, ms));
+ return new Promise(resolve => waiters.push({at: clock + ms, resolve}));
+}
+async function tick() {
+ await new Promise(resolve => {
+   const c=new MessageChannel();
+   c.port1.onmessage=()=>{c.port1.close();c.port2.close();resolve();};
+   c.port2.postMessage(0);
+ });
+}
+function syncAnimations() {
+ if (!CAPTURE) return;
+ for (const a of document.getAnimations()) {
+   if (!animations.has(a)) { animations.set(a, clock); a.pause(); }
+   a.currentTime = Math.max(0, clock - animations.get(a));
+ }
+}
+window.__advance = async ms => {
+ const end=clock+ms;
+ while(true) {
+   waiters.sort((a,b)=>a.at-b.at);
+   if(!waiters.length || waiters[0].at > end+.001) break;
+   const w=waiters.shift();
+   clock=Math.max(clock,w.at);
+   w.resolve();
+   await Promise.resolve();
+   await tick();
+   while(busy) await tick();
+ }
+ clock=end;
+ await tick();
+ while(busy) await tick();
+ syncAnimations();
+};
+window.__ready = async () => { await tick(); while(busy) await tick(); await tick(); syncAnimations(); };
+
+async function api(path, body) {
+ busy++;
+ try {
+   const r = await fetch(path, {method:"POST",headers:{"content-type":"application/json"},body:body ? JSON.stringify(body) : undefined});
+   if (!r.ok) throw new Error(path + " returned " + r.status);
+   return await r.json();
+ } finally { busy--; }
+}
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const cap = s => s ? s[0].toUpperCase()+s.slice(1) : s;
+const shortTime = s => String(s).replace(":00","");
+function dayOf(iso) {
+ const d = new Date(iso + "T00:00:00Z");
+ return d.toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"}) + " " + d.getUTCDate() + " " + d.toLocaleDateString("en-US",{month:"short",timeZone:"UTC"});
+}
+function dayShort(iso) {
+ return new Date(iso+"T00:00:00Z").toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
+}
+function timeOf(t) {
+ const [h,m] = t.split(":").map(Number);
+ return (h%12 || 12) + (m ? ":"+String(m).padStart(2,"0") : "") + (h>=12 ? " PM" : " AM");
+}
+
+const chat = $("chat");
+let guide = null;
+let shownBookings = new Set();
+
+function renderCalendar(days) {
+ const all=[];
+ days.forEach(d=>d.slots.forEach(s=>{if(s.booked) all.push({...s,date:d.date});}));
+ const current=all.filter(s=>s.new);
+ const container=$("bookings");
+ if(!current.length) {
+   $("calTitle").textContent="Calendar";
+   $("calSub").textContent=all.length+" existing appointments";
+   container.innerHTML=all.slice(0,2).map(s=>'<div class="booking existing">'+esc(s.id+" · "+cap(s.service)+" · "+dayOf(s.date)+" · "+shortTime(s.label))+"</div>").join("");
+   return;
+ }
+ $("calTitle").textContent="Calendar";
+ const existing=all.length-current.length;
+ $("calSub").textContent="Green = booked on this call";
+
+ // On the first booking, retain one existing appointment so the section stays useful.
+ // Once two new bookings exist, show both new bookings.
+ if(!shownBookings.size) container.innerHTML="";
+ const oldExisting=container.querySelector(".existing");
+ if(oldExisting) oldExisting.remove();
+ for(const s of current) {
+   if(shownBookings.has(s.id)) continue;
+   const el=document.createElement("div");
+   el.className="booking fadein";
+   el.innerHTML='<span class="check">✓</span><span>'+esc(s.id+" · "+cap(s.service)+" · "+dayOf(s.date)+" · "+shortTime(s.label))+"</span>";
+   container.appendChild(el);
+   shownBookings.add(s.id);
+ }
+ if(current.length===1) {
+   const s=all.find(x=>!x.new);
+   if(s) {
+     const el=document.createElement("div");
+     el.className="booking existing";
+     el.textContent="Earlier: "+s.id+" · "+cap(s.service)+" · "+dayOf(s.date)+" · "+shortTime(s.label);
+     container.appendChild(el);
+   }
+ }
+}
+
+
+let guideContent=["If the agent isn't sure, it asks.","It needs a clear service and day before booking."];
+
+function updateGuide() {
+ const intro=$("intro"); if(intro) intro.remove();
+ if(guide) {guide.remove();guide=null;}
+ const count=chat.querySelectorAll(".row").length;
+ if(count>0 && count<5) {
+   guide=document.createElement("div");
+   guide.className="guide";
+   guide.innerHTML="<b>"+esc(guideContent[0])+"</b>"+esc(guideContent[1]);
+   chat.appendChild(guide);
+   if(guide.clientHeight<90) {guide.remove();guide=null;}
+ }
+}
+function setGuide(title,text) {
+ guideContent=[title,text];
+ updateGuide();
+}
+function makeRoom() {
+ while(chat.scrollHeight > chat.clientHeight + 1 && chat.querySelectorAll(".row").length>1) {
+   if(guide) {guide.remove();guide=null;}
+   else chat.querySelector(".row").remove();
+ }
+}
+function addRow(kind, fullText) {
+ const intro=$("intro"); if(intro) intro.remove();
+ if(guide) {guide.remove();guide=null;}
+ const row=document.createElement("div");
+ row.className="row "+kind+" fadein";
+ row.innerHTML='<div class="bubble"><span class="who">'+(kind==="caller"?"Caller":"Agent")+'</span><span class="msg"></span></div>';
+ const msg=row.querySelector(".msg");
+ msg.textContent=fullText || "…";
+ chat.appendChild(row);
+ const bubble=row.querySelector(".bubble");
+ bubble.style.width=Math.ceil(bubble.getBoundingClientRect().width)+"px";
+ bubble.style.minHeight=bubble.getBoundingClientRect().height+"px";
+ makeRoom();
+ updateGuide();
+ return row;
+}
+async function typeBubble(row,text,duration) {
+ const msg=row.querySelector(".msg");
+ const start=CAPTURE?clock:performance.now();
+ // Reveal in small groups to keep the conversation easy to follow.
+ const steps=Math.max(1,Math.ceil(duration/50));
+ for(let i=1;i<=steps;i++) {
+   const n=Math.ceil(text.length*i/steps);
+   msg.innerHTML=esc(text.slice(0,n))+(i<steps?'<span class="caret"></span>':"");
+   await sleep(duration/steps);
+ }
+ msg.textContent=text;
+}
+function chip(name,value,state="") {
+ return '<div class="chip '+state+'"><b>'+esc(name)+'</b><span>'+esc(value)+'</span></div>';
+}
+let logs=[];
+function renderLogs() {
+ $("toolLog").innerHTML=logs.slice(-3).map((l,i,a)=>'<div class="tool '+l.cls+' '+(i===a.length-1?"fadein":"")+'">'+l.html+"</div>").join("");
+}
+function toolHtml(t) {
+ const args=t.args.split(",").map(s=>s.trim());
+ const result=t.result || {};
+ if(t.name==="check_slots") {
+   return "<span><b>check_slots</b>("+esc(dayOf(args[0]))+", "+esc(args[1])+") → <span class='res'>"+esc(t.summary)+"</span></span>";
+ }
+ if(t.name==="book") {
+   return "<span><b>book</b>("+esc(result.service || args[2])+", "+esc(result.time?timeOf(result.time):args[1])+") → <span class='res'>"+esc(t.summary)+"</span></span>";
+ }
+ return "<span><b>"+esc(t.name)+"</b>("+esc(t.args)+") → <span class='res'>"+esc(t.summary)+"</span></span>";
+}
+function confidenceNote(v,threshold) {
+ // The default threshold puts the label at 70%, leaving room on the left.
+ return v<threshold ? "Too low to book" : "High enough to book";
+}
+async function showBrain(t,n) {
+ $("turnLabel").textContent="Turn "+n+" of 3";
+ $("intent").textContent=t.intent;
+ await sleep(300);
+ const s=t.slots;
+ let h="";
+ h+=chip("Service",s.service?cap(s.service):"Missing",s.service?"filled":"missing");
+ h+=chip("Day",s.date|| (s.vague_date?'"'+s.vague_date+'"?':"Missing"),s.date?"filled":"missing");
+ h+=chip("Time",s.time?shortTime(s.time):"Not given",s.time?"filled":"");
+ $("chips").innerHTML=h;
+ await sleep(400);
+
+ const low=t.confidence<t.threshold;
+ $("fill").className="fill "+(low?"low":"good");
+ $("fill").style.width=(t.confidence*100)+"%";
+ $("confVal").textContent=t.confidence.toFixed(2);
+ $("confVal").className="conf-val "+(low?"low":"good");
+ $("confNote").textContent=confidenceNote(t.confidence,t.threshold);
+ $("confNote").style.color=low?"#ffd77d":"#bbf7d0";
+ $("brain").classList.toggle("lowstate",low);
+ await sleep(1100);
+
+ const d=$("decision");
+ d.textContent=t.decision==="book"?"Book the appointment":"Ask one clarifying question";
+ d.className="decision "+(t.decision==="book"?"book":"ask")+" fadein";
+ await sleep(450);
+
+ if(!t.tools.length) {
+   const missing=t.missing.map(m=>m==="date"?"day":m).join(" + ");
+   logs.push({cls:"none",html:"No tool call — missing "+esc(missing)+", asking instead"});
+   renderLogs();
+   await sleep(450);
+ } else {
+   for(const tool of t.tools) {
+     logs.push({cls:"",html:toolHtml(tool)});
+     renderLogs();
+     await sleep(450);
+   }
+ }
+}
+function clearPrevious() {
+ $("intent").textContent="—";
+ $("chips").innerHTML=chip("Service","…")+chip("Day","…")+chip("Time","…");
+ $("confVal").textContent="—";
+ $("confVal").className="conf-val";
+ $("fill").style.width="0%";
+ $("confNote").textContent="Reading the new message";
+ $("confNote").style.color="#c6d2e1";
+ $("decision").textContent="Reading the message…";
+ $("decision").className="decision idle";
+ $("brain").classList.remove("lowstate");
+}
+
+async function run() {
+ window.__phase="start";
+ const reset=await api("/api/reset");
+ renderCalendar(reset.calendar);
+ $("chips").innerHTML=chip("Service","—")+chip("Day","—")+chip("Time","—");
+ $("thr").style.left=(reset.threshold*100)+"%";
+ $("thrLabel").style.left=(reset.threshold*100)+"%";
+ $("thrLabel").textContent=reset.threshold.toFixed(2)+" threshold";
+ $("confNote").textContent="Book from "+reset.threshold.toFixed(2)+" upward";
+ $("toolLog").innerHTML='<div class="tool muted">No tool calls yet</div>'
+   +'<div class="tool muted">Clear request → check availability and book</div>'
+   +'<div class="tool muted">Unclear request → ask the caller</div>';
+ await sleep(1200);
+
+ const lines=reset.caller_lines;
+ $("turnLabel").textContent="";
+ for(let i=0;i<lines.length;i++) {
+   if(i===1) guideContent=["The caller is unclear","Will the agent guess, or ask a question?"];
+   const row=addRow("caller",lines[i]);
+   await typeBubble(row,lines[i],Math.min(1500,600+lines[i].length*20));
+   clearPrevious();
+   await sleep(250);
+
+   const thinking=addRow("agent","");
+   thinking.querySelector(".bubble").style.width="";
+   thinking.querySelector(".msg").innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+   const res=await api("/api/turn",{text:lines[i]});
+   await showBrain(res,i+1);
+   await sleep(200);
+
+   thinking.remove();
+   const reply=addRow("agent",res.reply);
+   await typeBubble(reply,res.reply,Math.min(1500,550+res.reply.length*17));
+   if(res.booking && res.booking.ok) renderCalendar(res.calendar);
+   if(i===0) setGuide("Clear request → booked directly","Next, the caller says something unclear.");
+   if(i===1) setGuide("Unclear request → no booking","The agent waits for the missing details.");
+   await sleep(i===1?3000:2200);
+ }
+ $("statusText").textContent="Call ended";
+ $("dot").className="dot ended";
+ window.__demoDone=true;
+}
+run().catch(e=>{window.__demoError=String(e);console.error(e);});
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "business": "Nimbus Dental (demo - fictional, local data only)",
+  "bookings": [
+    {
+      "id": "ND-1039",
+      "date": "2027-01-01",
+      "time": "10:00",
+      "service": "checkup",
+      "caller": "demo caller A"
+    },
+    {
+      "id": "ND-1040",
+      "date": "2027-01-01",
+      "time": "15:00",
+      "service": "filling",
+      "caller": "demo caller B"
+    },
+    {
+      "id": "ND-1041",
+      "date": "2027-01-05",
+      "time": "11:00",
+      "service": "cleaning",
+      "caller": "demo caller C"
+    },
+    {
+      "id": "ND-1042",
+      "date": "2027-01-01",
+      "time": "16:00",
+      "service": "cleaning",
+      "caller": "demo caller"
+    },
+    {
+      "id": "ND-1043",
+      "date": "2027-01-05",
+      "time": "09:00",
+      "service": "checkup",
+      "caller": "demo caller"
+    }
+  ],
+  "next_id": 1044
+}

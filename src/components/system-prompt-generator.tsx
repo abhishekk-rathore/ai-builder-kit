@@ -55,7 +55,7 @@ export function SystemPromptGenerator() {
         <div className="flex flex-wrap gap-2">
           <CopyButton text={prompt} />
           <ShareOnX
-            text={`System prompt generator for voice agents — free on ${site.author}'s Builder Toolkit. Follow @${site.xHandle}`}
+            text={`System prompt generator for voice agents — free on ${site.author}'s ${site.name}. Follow @${site.xHandle}`}
           />
         </div>
       </div>

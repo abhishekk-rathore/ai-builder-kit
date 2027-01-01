@@ -36,18 +36,23 @@ export const newThisWeek: NewThisWeekItem[] = [
     href: "/growth",
     kind: "sprint",
   },
+  {
+    id: "nimbus-dental",
+    title: "Nimbus Dental call agent demo",
+    description: "A rule-based booking demo with a 30-second video. Fake calendar, no LLM.",
+    href: "/agents",
+    kind: "code",
+  },
 ];
 
 export const starterCode = {
-  title: "Clinic appointment-booking agent",
+  title: "Nimbus Dental appointment agent (demo)",
   description:
-    "A TypeScript + Next.js starter for a clinic receptionist agent: check availability, book, reschedule, cancel, and hand off to a human. The repository is not public yet.",
-  stack: ["TypeScript", "Next.js", "Tool calling"],
-  githubUrl: null as string | null,
-  githubLabel: "GitHub — coming soon",
+    "A rule-based Python demo that books a clear request and asks one follow-up when the caller is vague. Fake calendar, no LLM. The files live in this repo.",
+  stack: ["Python", "Rule-based", "FastAPI UI"],
   notes: [
-    "Placeholder until the starter repo is published.",
-    "Use the voice prompts and booking safety checklist on this site in the meantime.",
+    "Demo only: fictional clinic, local JSON calendar, no speech or model API.",
+    "See starter/appointment-agent/README.md for how to run it.",
   ],
 };
 

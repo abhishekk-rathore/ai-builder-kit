@@ -8,7 +8,7 @@ import { site } from "@content/site";
 
 export function PromptCard({ prompt }: { prompt: Prompt }) {
   const [open, setOpen] = useState(false);
-  const shareText = `${prompt.title}\n\nFree prompt from ${site.author}'s Builder Toolkit.\nFollow @${site.xHandle}`;
+  const shareText = `${prompt.title}\n\nFree prompt from ${site.author}'s ${site.name}.\nFollow @${site.xHandle}`;
 
   return (
     <article className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow)] sm:p-5">

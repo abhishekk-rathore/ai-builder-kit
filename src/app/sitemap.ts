@@ -1,6 +1,16 @@
 import type { MetadataRoute } from "next";
 
-const routes = ["", "/toolkit", "/prompts", "/checklists", "/tools", "/growth"];
+const routes = [
+  "",
+  "/toolkit",
+  "/agents",
+  "/prompts",
+  "/checklists",
+  "/tools",
+  "/bonus",
+  "/bonus/checklist",
+  "/growth",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({

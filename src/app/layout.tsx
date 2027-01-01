@@ -24,7 +24,7 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: {
-    default: site.title,
+    default: `${site.name} — ${site.title}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     "Abhishek Rathore",
   ],
   openGraph: {
-    title: site.title,
+    title: `${site.name} — ${site.tagline}`,
     description: site.description,
     type: "website",
     locale: "en_US",
@@ -49,13 +49,13 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Builder Toolkit — free AI agent resources",
+        alt: `${site.name} — ${site.tagline}`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: site.title,
+    title: `${site.name} — ${site.tagline}`,
     description: site.description,
     creator: `@${site.xHandle}`,
     images: ["/og.jpg"],

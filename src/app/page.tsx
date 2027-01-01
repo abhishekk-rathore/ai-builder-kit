@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { agents } from "@content/agents";
 import { prompts } from "@content/prompts";
 import { site } from "@content/site";
 import { latestSnapshot, sprint } from "@content/sprint";
+import { AgentCard } from "@/components/agent-card";
 import { FollowButton } from "@/components/follow-button";
 import { NewThisWeek } from "@/components/new-this-week";
 import { IconArrow } from "@/components/icons";
@@ -20,10 +22,10 @@ export default function HomePage() {
             Free · No sign-in
           </p>
           <h1 className="animate-fade-up delay-1 mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-            Copy-paste resources for builders shipping AI agents.
+            {site.tagline}
           </h1>
           <p className="animate-fade-up delay-2 mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-            {site.name} is a free toolkit from {site.author}, a software engineer in{" "}
+            {site.name} is a free kit from {site.author}, a software engineer in{" "}
             {site.location}. Prompts, checklists, and small tools for TypeScript and Next.js
             agents — including voice receptionists that book real appointments.
           </p>
@@ -42,6 +44,20 @@ export default function HomePage() {
 
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <NewThisWeek />
+
+        {agents[0] ? (
+          <section className="mt-12">
+            <div className="flex items-end justify-between gap-3">
+              <h2 className="text-xl font-semibold tracking-tight">Agents I&apos;ve built</h2>
+              <Link href="/agents" className="text-sm text-accent hover:underline">
+                View all
+              </Link>
+            </div>
+            <div className="mt-4">
+              <AgentCard agent={agents[0]} />
+            </div>
+          </section>
+        ) : null}
 
         <section className="mt-12 grid gap-4 md:grid-cols-2">
           <Link

@@ -1,4 +1,5 @@
 import { starterCode } from "@content/resources";
+import { repoFolderUrl, site } from "@content/site";
 
 export function StarterCard() {
   return (
@@ -17,18 +18,18 @@ export function StarterCard() {
         ))}
       </div>
       <div className="mt-5">
-        {starterCode.githubUrl ? (
+        {repoFolderUrl() ? (
           <a
-            href={starterCode.githubUrl}
+            href={repoFolderUrl() ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex h-10 items-center rounded-full bg-foreground px-4 text-sm font-medium text-background"
           >
-            View on GitHub
+            View starter folder on GitHub
           </a>
         ) : (
-          <span className="inline-flex h-10 items-center rounded-full border border-dashed border-border-strong px-4 text-sm text-muted">
-            {starterCode.githubLabel}
+          <span className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm text-muted">
+            Code: {site.starterPath}
           </span>
         )}
       </div>
